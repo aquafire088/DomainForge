@@ -1,0 +1,12 @@
+# VM state files
+.vm-ip
+
+# Azure CLI cache
+.azure/
+
+# Setup logs (generated on the VM, not source code)
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
