@@ -55,6 +55,14 @@ switch ($Command) {
         powershell -ExecutionPolicy Bypass -File "scripts\Add-DomainUser.ps1"
     }
 
+    "deploy-lab" {
+        Write-Host ""
+        Write-Host ">>> Lab-as-a-Service: Full automated deployment..." -ForegroundColor Cyan
+        Write-Host "    Edit deploy-lab\lab-config.ps1 before running." -ForegroundColor DarkGray
+        Write-Host ""
+        powershell -ExecutionPolicy Bypass -File "$PSScriptRoot\deploy-lab\deploy-lab.ps1"
+    }
+
     "dns" {
         Write-Host ""
         Write-Host ">>> Configuring DNS on VM..." -ForegroundColor Cyan
@@ -64,6 +72,20 @@ switch ($Command) {
             --name           $VM_NAME `
             --command-id     RunPowerShellScript `
             --scripts        "@scripts\setup-dns.ps1" `
+            --query          "value[0].message" `
+            --output         tsv
+    }
+
+    "sql" {
+        Write-Host ""
+        Write-Host ">>> Installing SQL Server 2019 Express on VM (10-15 minutes)..." -ForegroundColor Cyan
+        Write-Host "    Edit scripts\setup-sql.ps1 and set SAPassword before running." -ForegroundColor DarkGray
+        Write-Host ""
+        az vm run-command invoke `
+            --resource-group $RESOURCE_GROUP `
+            --name           $VM_NAME `
+            --command-id     RunPowerShellScript `
+            --scripts        "@scripts\setup-sql.ps1" `
             --query          "value[0].message" `
             --output         tsv
     }
@@ -141,8 +163,12 @@ switch ($Command) {
         Write-Host "    rdp       Open RDP connection to the VM"
         Write-Host "    teardown  Delete all Azure resources"
         Write-Host ""
-        Write-Host "  REMOTE commands (run ON the VM - no RDP needed):" -ForegroundColor Yellow
+        Write-Host "  LAB-AS-A-SERVICE (full automated deployment):" -ForegroundColor Yellow
+    Write-Host "    deploy-lab  Edit deploy-lab\lab-config.ps1 then run this - deploys everything"
+    Write-Host ""
+    Write-Host "  REMOTE commands (run ON the VM - no RDP needed):" -ForegroundColor Yellow
         Write-Host "    setup     Run setup-server.ps1 on the VM (AD/DNS/DHCP/WINS)"
+    Write-Host "    sql       Install SQL Server 2019 Express on the VM"
         Write-Host "    users     Create AD users and set password policy (bulk, from script list)"
     Write-Host "    adduser   Interactive: prompts for user details, creates on VM"
     Write-Host "    svcbackup  Setup svc_backup account + nightly backup scheduled task"

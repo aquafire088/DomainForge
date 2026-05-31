@@ -7,6 +7,12 @@
 # Setup logs (generated on the VM, not source code)
 *.log
 
+# Local lab config — contains real passwords, never commit
+deploy-lab/lab-config.ps1
+
+# Claude Code memory (local session data)
+.claude/
+
 # OS
 .DS_Store
 Thumbs.db
